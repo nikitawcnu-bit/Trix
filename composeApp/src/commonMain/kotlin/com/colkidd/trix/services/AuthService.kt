@@ -116,6 +116,9 @@ object AuthService {
             supabase.auth.signUpWith(Email) {
                 this.email = email.trim()
                 this.password = password
+                data = buildJsonObject {
+                    put("username", username.trim())
+                }
             }
             val session = supabase.auth.currentSessionOrNull() ?: return false
             val userId = session.user?.id
@@ -125,9 +128,6 @@ object AuthService {
                     set("username", username.trim())
                 }) {
                     filter { eq("id", userId) }
-                }
-                supabase.auth.updateUser {
-                    data = buildJsonObject { put("username", username.trim()) }
                 }
             } catch (t: Throwable) {
                 if (isUsernameTaken(t)) {
